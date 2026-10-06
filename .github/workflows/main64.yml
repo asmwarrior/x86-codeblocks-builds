@@ -9,6 +9,10 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+# Allow GitHub Actions to create Tags and Releases
+permissions:
+  contents: write
+
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   # This workflow contains a single job called "build"
@@ -53,30 +57,30 @@ jobs:
         shell: msys2 {0}
         run: .ci/build.sh
 
-      # Get the latest release version and construct the download URL
-      - name: Get latest release version of pedeps tool
-        id: get_latest_release
-        shell: msys2 {0}  # Use MSYS2 shell
-        run: |
-          # Fetch the latest release version from GitHub API and parse with jq
-          LATEST_VERSION=$(curl -s https://api.github.com/repos/brechtsanders/pedeps/releases/latest | jq -r .tag_name)
-          echo "Latest version is $LATEST_VERSION"
-
-          # Construct the download URL
-          DOWNLOAD_URL="https://github.com/brechtsanders/pedeps/releases/download/${LATEST_VERSION}/pedeps-${LATEST_VERSION}-win64.zip"
-          echo "DOWNLOAD_URL=${DOWNLOAD_URL}" >> $GITHUB_ENV
-
-      # Download and extract the specific pedeps release
+      # Fetch, download, and extract the latest pedeps release reliably
       - name: Download and extract pedeps
-        shell: msys2 {0}  # Use MSYS2 shell
+        shell: msys2 {0}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Use the URL from the previous step to download the file
-          wget $DOWNLOAD_URL -O pedeps-latest.zip
+          # Fetch the latest release tag from array
+          LATEST_VERSION=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/brechtsanders/pedeps/releases | jq -r '.[0].tag_name')
 
-          # Unzip the downloaded file
+          # Fallback check to prevent silent failures
+          if [ -z "$LATEST_VERSION" ] || [ "$LATEST_VERSION" = "null" ]; then
+            echo "Error: Could not retrieve version tag from GitHub API"
+            exit 1
+          fi
+
+          echo "Latest pedeps version is $LATEST_VERSION"
+          DOWNLOAD_URL="https://github.com/brechtsanders/pedeps/releases/download/${LATEST_VERSION}/pedeps-${LATEST_VERSION}-win64.zip"
+
+          # Download and extract
+          curl -sL "$DOWNLOAD_URL" -o pedeps-latest.zip
           unzip -q pedeps-latest.zip -d pedeps
+          rm -f pedeps-latest.zip
 
-          # List contents of the pedeps directory to verify
+          # Verify
           ls -R pedeps
 
       # Run copypedeps on codeblocks.exe
