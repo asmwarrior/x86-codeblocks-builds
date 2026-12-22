@@ -41,11 +41,11 @@ jobs:
           pacman -S --noconfirm --needed \
             mingw-w64-ucrt-x86_64-toolchain \
             mingw-w64-ucrt-x86_64-drmingw \
-            mingw-w64-ucrt-x86_64-wxwidgets3.3-common-libs \
-            mingw-w64-ucrt-x86_64-wxwidgets3.3-common \
-            mingw-w64-ucrt-x86_64-wxwidgets3.3-msw \
-            mingw-w64-ucrt-x86_64-wxwidgets3.3-msw-libs \
-            mingw-w64-ucrt-x86_64-wxwidgets3.3-msw-cb_headers \
+            mingw-w64-ucrt-x86_64-wxwidgets3.4-common-libs \
+            mingw-w64-ucrt-x86_64-wxwidgets3.4-common \
+            mingw-w64-ucrt-x86_64-wxwidgets3.4-msw \
+            mingw-w64-ucrt-x86_64-wxwidgets3.4-msw-libs \
+            mingw-w64-ucrt-x86_64-wxwidgets3.4-msw-cb_headers \
             mingw-w64-ucrt-x86_64-hunspell \
             mingw-w64-ucrt-x86_64-boost \
             mingw-w64-ucrt-x86_64-wget \
