@@ -50,6 +50,7 @@ jobs:
             mingw-w64-ucrt-x86_64-boost \
             mingw-w64-ucrt-x86_64-wget \
             mingw-w64-ucrt-x86_64-jq \
+            mingw-w64-ucrt-x86_64-pkgconf \
             base-devel libtool automake-wrapper autoconf-wrapper zip p7zip git unzip
 
       - name: build codeblocks
